@@ -50,13 +50,9 @@ export async function makeReservationServerAction() {
 }
 
 export async function redirectToReservingDetailsPageServerAction(selectedStartTime: string, selectedEndTime: string) {
-    try {
-        const session = await auth()
-        if (!session) {
-            redirect('/api/auth/signin');
-        }
-    } catch {
-        return null;
+    const session = await auth()
+    if (!session) {
+        redirect('/api/auth/signin');
     }
 
     const params = new URLSearchParams({
