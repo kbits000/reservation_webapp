@@ -1,5 +1,6 @@
 import 'server-only'
 import { auth } from '@/auth';
+import { requireAdmin } from '@/lib/_data_access/require_admin';
 import { redirect } from 'next/navigation';
 
 
@@ -9,6 +10,7 @@ export async function addRooms() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
 }
 
 export async function getRooms() {
@@ -21,6 +23,7 @@ export async function updateRooms() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
 }
 
 export async function deleteRooms() {
@@ -29,4 +32,5 @@ export async function deleteRooms() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
 }

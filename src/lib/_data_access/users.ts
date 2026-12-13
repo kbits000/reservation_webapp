@@ -3,6 +3,7 @@ import "server-only";
 import UsersModel from "@/lib/database_models/users_model";
 import { NewUserFormData } from "@/lib/schemas/user_registration_schema";
 import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/_data_access/require_admin";
 import dbConnect from "@/lib/dbConnect";
 import {redirect} from "next/navigation";
 
@@ -118,6 +119,7 @@ export async function getUsers() {
   if (!session) {
     redirect('/api/auth/signin');
   }
+  await requireAdmin();
 
   try {
     await dbConnect();
@@ -165,6 +167,7 @@ export async function updateUsers() {
   if (!session) {
     throw new Error("There is an error");
   }
+  await requireAdmin();
 }
 
 export async function deleteUsers() {
@@ -172,6 +175,7 @@ export async function deleteUsers() {
   if (!session) {
     throw new Error("There is an error");
   }
+  await requireAdmin();
 }
 
 export async function getUserRoleByEmail(userEmail:  string | null | undefined) {

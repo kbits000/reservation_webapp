@@ -7,7 +7,7 @@ import UsersModel from "@/lib/database_models/users_model";
 import DisallowedReservationsDatesModel from '@/lib/database_models/disallowed_reservations_dates_model';
 import { formattedFieldTypesOfUserReservationForm } from "@/lib/schemas/types";
 import mongoose, { ClientSession } from 'mongoose';
-import { getUserRoleByEmail } from "@/lib/_data_access/users";
+import { requireAdmin } from "@/lib/_data_access/require_admin";
 // import { v4 as uuidv4 } from "uuid";
 import { validate as uuidValidate } from "uuid";
 
@@ -311,20 +311,8 @@ export type AdminReservationRequestStatus = 'pending' | 'rejected' | 'cancelled'
 //     customer_phone_number: string;
 // }
 
-async function assertAdminSession() {
-    const authSession = await auth();
-    if (!authSession) {
-        redirect('/api/auth/signin');
-    }
-
-    const userRole = await getUserRoleByEmail(authSession.user?.email);
-    if (userRole !== 'admin') {
-        redirect('/');
-    }
-}
-
 export async function getAdminReservationRequests() {
-    await assertAdminSession();
+    await requireAdmin();
   
     try {
         await dbConnect();
@@ -362,7 +350,7 @@ export async function getAdminReservationRequests() {
 }
 
 export async function confirmReservationRequestByAdmin(reservationPublicId: string) {
-    await assertAdminSession();
+    await requireAdmin();
 
     if (!reservationPublicId || !uuidValidate(reservationPublicId)) {
         return null;
@@ -389,7 +377,7 @@ export async function confirmReservationRequestByAdmin(reservationPublicId: stri
 }
 
 export async function rejectReservationRequestByAdmin(reservationPublicId: string) {
-    await assertAdminSession();
+    await requireAdmin();
 
     if (!reservationPublicId || !uuidValidate(reservationPublicId)) {
         return null;

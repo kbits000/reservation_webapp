@@ -1,5 +1,6 @@
 import 'server-only'
 import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/_data_access/require_admin";
 import { redirect } from 'next/navigation';
 
 export async function addCourses() {
@@ -8,6 +9,7 @@ export async function addCourses() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
 }
 
 export async function getCourses() {
@@ -20,6 +22,7 @@ export async function updateCourses() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
   }
+  await requireAdmin();
 }
 
 export async function deleteCourses() {
@@ -28,4 +31,5 @@ export async function deleteCourses() {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
   }
+  await requireAdmin();
 }

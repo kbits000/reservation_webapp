@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/_data_access/require_admin";
 import { redirect } from 'next/navigation';
 import dbConnect from '@/lib/dbConnect';
 import AllowedReservationsModel from "@/lib/database_models/allowed_reservations_model";
@@ -120,6 +121,7 @@ export async function getAllAllowedReservationsDateTime(date: string) {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
     // TODO add checking user role functionallity
     if (!date) {
         return null;
@@ -212,6 +214,7 @@ export async function addAllReservationofDate(date: string) {
     // redirect('/api/auth/signin?callbackUrl=/user');
     redirect('/api/auth/signin');
     }
+    await requireAdmin();
     // TODO add checking user role functionallity
     try {
         await dbConnect();
@@ -269,6 +272,7 @@ export async function addAllowedReservationDateTime(startDate: StartReservationD
         // redirect('/api/auth/signin?callbackUrl=/user');
         redirect('/api/auth/signin');
     }
+    await requireAdmin();
     // TODO add checking user role functionallity
     if (!startDate || !endDate) {
         return null;
@@ -348,6 +352,7 @@ export async function getAllAllowedReservationsDateYearMonthDay() {
         // redirect('/api/auth/signin?callbackUrl=/user');
         redirect('/api/auth/signin');
     }
+    await requireAdmin();
     // TODO add checking user role functionallity
     try {
         await dbConnect();
