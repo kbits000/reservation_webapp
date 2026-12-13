@@ -181,6 +181,9 @@ export async function deleteUsers() {
 export async function getUserRoleByEmail(userEmail:  string | null | undefined) {
   // TODO check if there is a need to check is client is authenticated or not
   try {
+    if (!userEmail) {
+      return null;
+    }
     await dbConnect();
     const userRole = await UsersModel.findOne({'email': userEmail}, 'role');
     if (userRole !== null && userRole !== undefined) {
@@ -210,6 +213,9 @@ export async function getUserDataByEmail() {
     await dbConnect();
 
     const userData = await UsersModel.find({'email': session.user?.email}).lean();
+    if (userData.length === 0) {
+      return null;
+    }
     const userDataDTO = [];
     userDataDTO.push({
           'name': userData[0]['name'],
@@ -219,6 +225,7 @@ export async function getUserDataByEmail() {
           'role': userData[0]['role'],
           'profile_picture': userData[0]['profile_picture']
       })
+    return userDataDTO;
   } catch {
     return null;
   }
