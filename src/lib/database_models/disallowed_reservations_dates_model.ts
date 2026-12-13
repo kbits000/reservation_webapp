@@ -9,7 +9,7 @@ const DisallowedReservationsDatesSchema: Schema = new mongoose.Schema(
         end_time: {type: Date},
         is_full_day: { type: Boolean, default: true },
         reason: {type: String},
-        created_by: {type: Schema.Types.ObjectId, ref : "user"}
+        created_by: {type: Schema.Types.ObjectId, ref : "users"}
     },
     {timestamps: true}
 );

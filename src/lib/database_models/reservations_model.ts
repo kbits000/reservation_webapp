@@ -15,7 +15,7 @@ const ReservationsSchema = new Schema(
             unique: true,
             index: true
         },
-        customer: {type: Schema.Types.ObjectId, ref: "user", required: true},
+        customer: {type: Schema.Types.ObjectId, ref: "users", required: true},
         date: {type: Date, required: true},
         start_time: {type: Date, required: true},
         end_time: {type: Date, required: true},

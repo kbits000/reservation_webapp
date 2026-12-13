@@ -322,6 +322,7 @@ export async function getAdminReservationRequests() {
             'public_id date start_time end_time reason status createdAt customer'
         )
             .sort({ createdAt: -1, date: -1 })
+            .populate('customer', 'name email phone_number')
             .lean().exec();
             // .populate<{ customer: { name?: string; email?: string; phone_number?: string } }>('customer', 'name email phone_number')
 
