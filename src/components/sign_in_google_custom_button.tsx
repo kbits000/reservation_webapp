@@ -19,7 +19,6 @@ export function SignInGoogleCustomButton() {
         <>
             <form action="/api/auth/callback/google" method="POST">
                 <input type="hidden" name="csrfToken" value={csrfToken} />
-                <input type='submit' value={'سوي تسجيل دخول'} />
             </form>
 
 
