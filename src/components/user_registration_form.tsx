@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 import Form from "next/form";
 import { submitSignupForm } from "@/lib/actions/server_actions";
 import Link from "next/link";
+import { z } from "zod";
 import { UserRegistrationSchema, ActionResponse } from "@/lib/schemas/user_registration_schema";
 import { Alert } from "antd";
 
@@ -30,7 +31,7 @@ export default function UserRegistrationForm() {
             return {
                 success: false,
                 message: 'Please fix the errors in the form',
-                errors: validatedData.error.flatten().fieldErrors,
+                errors: z.flattenError(validatedData.error).fieldErrors,
               }
         }
         

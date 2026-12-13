@@ -4,6 +4,7 @@ import {
     getUsers,
     getUserFullNameAndSexAndPhoneNumber
 } from "@/lib/_data_access/users";
+import { z } from "zod";
 import { UserRegistrationSchema } from "@/lib/schemas/user_registration_schema";
 import { auth } from "@/auth";
 import { redirect } from 'next/navigation';
@@ -34,7 +35,7 @@ export async function submitSignupForm(newUser: unknown) {
       return {
         success: false,
         message: 'Please fix the errors in the form',
-        errors: validatedData.error.flatten().fieldErrors,
+        errors: z.flattenError(validatedData.error).fieldErrors,
       }
     }
     // Here you would typically save the address to your database

@@ -53,7 +53,7 @@ export default async function AdminReservationsDateDetailsPage({params,}: { para
         redirect("/admin/reservations");
     }
 
-    const dateZod = z.string().date();
+    const dateZod = z.iso.date();
 
     if (!dateZod.safeParse(date.replaceAll("_","-")).success) {
         redirect("/admin/reservations");

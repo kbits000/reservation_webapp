@@ -21,7 +21,7 @@ export interface ActionResponse {
 export const UserRegistrationSchema = z.object({
     id: z.number().optional(),
     name: z.string().trim(),
-    email: z.string().trim().email({ message: "Invalid email address" }),
+    email: z.string().trim().email({ error: "Invalid email address" }),
     phoneNumber: z.string().trim(),
     sex: z.enum(["male", "female"]),
     role: z.string().trim().transform((val) => val || "user")
