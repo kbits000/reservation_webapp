@@ -174,7 +174,7 @@ export async function getAllAllowedReservationsDateTime(date: string) {
 
             if (parseInt(endTimeHour) < 12) {
                 endTimeHour = '' + endTimeHour;
-                endTimeMeridiem = 'م';
+                endTimeMeridiem = 'ص';
             } else if (parseInt(endTimeHour) === 12) {
                 endTimeMeridiem = 'م';
             } else {
