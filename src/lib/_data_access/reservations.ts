@@ -219,6 +219,8 @@ export async function getCurrentUserReservations() {
             'public_id date start_time end_time reason status createdAt'
         ).sort({ createdAt: -1, date: -1 }).lean();
 
+        const now = new Date();
+
         return reservations.map((reservation) => ({
             public_id: (reservation.public_id ?? reservation._id).toString(),
             key: (reservation.public_id ?? reservation._id).toString(),
@@ -228,6 +230,7 @@ export async function getCurrentUserReservations() {
             reason: reservation.reason,
             status: reservation.status,
             created_at: (reservation.createdAt ?? reservation.date).toISOString(),
+            is_upcoming: reservation.start_time > now,
         }));
     } catch {
         return null;
@@ -264,7 +267,8 @@ export async function cancelCurrentUserReservation(reservationPublicId: string):
             {
                 public_id: reservationPublicId,
                 customer: user._id,
-                status: { $in: ['pending', 'confirmed'] }
+                status: { $in: ['pending', 'confirmed'] },
+                start_time: { $gt: new Date() }
             },
             {
                 $set: {

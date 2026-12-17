@@ -1,46 +1,25 @@
 'use client'
 
+import '@ant-design/v5-patch-for-react-19';
 import { useEffect, useState } from 'react';
-import dayjs from 'dayjs';
-import 'dayjs/locale/ar-sa';
-import { useRouter } from 'next/navigation';
-import { Button, Empty, message, Popconfirm, Space, Table, Tag } from 'antd';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Button, Card, Empty, List, message, Popconfirm, Segmented, Table, Tag } from 'antd';
 import type { TableColumnsType } from 'antd';
 
 import { cancelCurrentUserReservationServerAction } from '@/lib/actions/user_reservation_server_actions';
-
-dayjs.locale('ar-sa');
-
-type ReservationStatus = 'pending' | 'rejected' | 'cancelled' | 'confirmed';
-
-interface ReservationRow {
-    public_id: string;
-    key: string;
-    date: string;
-    start_time: string;
-    end_time: string;
-    reason: string;
-    status: ReservationStatus;
-    created_at: string;
-}
-
-const statusLabels: Record<ReservationStatus, string> = {
-    pending: 'قيد الانتظار',
-    cancelled: 'ملغي',
-    rejected: 'مرفوض',
-    confirmed: 'مؤكد',
-};
-
-const statusColors: Record<ReservationStatus, string> = {
-    pending: 'gold',
-    cancelled: 'default',
-    rejected: 'red',
-    confirmed: 'green',
-};
-
-function canCancelReservation(status: ReservationStatus) {
-    return status === 'pending' || status === 'confirmed';
-}
+import {
+    filterReservations,
+    formatReservationDate,
+    formatReservationDateTime,
+    formatReservationTime,
+    formatReservationTimeRange,
+    isActiveReservation,
+    parseReservationFilter,
+    reservationFilterOptions,
+    statusColors,
+    statusLabels,
+} from '@/components/ui/user_pages/reservations/reservation_display';
+import type { ReservationFilter, ReservationRow, ReservationStatus } from '@/components/ui/user_pages/reservations/reservation_display';
 
 export default function MyReservationsList({
     initialReservations
@@ -48,6 +27,8 @@ export default function MyReservationsList({
     initialReservations: ReservationRow[];
 }) {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const activeFilter = parseReservationFilter(searchParams.get('filter'));
     const [messageApi, contextHolder] = message.useMessage();
     const [reservations, setReservations] = useState<ReservationRow[]>(initialReservations);
     const [cancellingReservationPublicId, setCancellingReservationPublicId] = useState<string | null>(null);
@@ -58,6 +39,10 @@ export default function MyReservationsList({
 
     const handleRefresh = () => {
         router.refresh();
+    };
+
+    const handleFilterChange = (filter: ReservationFilter) => {
+        window.history.replaceState(null, '', filter === 'all' ? '/user/reservations' : `/user/reservations?filter=${filter}`);
     };
 
     const handleCancelReservation = async (reservationPublicId: string) => {
@@ -85,7 +70,7 @@ export default function MyReservationsList({
 
             messageApi.open({
                 type: 'error',
-                content: 'تعذر إلغاء الطلب. قد يكون قد تغيرت حالته بالفعل.',
+                content: 'تعذر إلغاء الطلب. قد يكون قد تغيرت حالته أو بدأ موعده بالفعل.',
                 duration: 6,
             });
         } catch {
@@ -99,24 +84,53 @@ export default function MyReservationsList({
         }
     };
 
+    const renderStatusTag = (status: ReservationStatus) => (
+        <Tag color={statusColors[status]}>
+            {statusLabels[status]}
+        </Tag>
+    );
+
+    const renderCancelButton = (reservation: ReservationRow) => {
+        if (!isActiveReservation(reservation)) {
+            return null;
+        }
+
+        return (
+            <Popconfirm
+                title="هل تريد إلغاء هذا الطلب؟"
+                description={`${formatReservationDate(reservation.start_time)}، ${formatReservationTimeRange(reservation)}`}
+                okText="نعم"
+                cancelText="لا"
+                onConfirm={() => handleCancelReservation(reservation.public_id)}
+            >
+                <Button
+                    danger
+                    loading={cancellingReservationPublicId === reservation.public_id}
+                >
+                    إلغاء الطلب
+                </Button>
+            </Popconfirm>
+        );
+    };
+
     const columns: TableColumnsType<ReservationRow> = [
         {
             title: 'التاريخ',
             dataIndex: 'date',
             key: 'date',
-            render: (value: string) => dayjs(value).format('YYYY/MM/DD dddd'),
+            render: (value: string) => formatReservationDate(value),
         },
         {
             title: 'بداية الوقت',
             dataIndex: 'start_time',
             key: 'start_time',
-            render: (value: string) => dayjs(value).format('hh:mm a'),
+            render: (value: string) => formatReservationTime(value),
         },
         {
             title: 'نهاية الوقت',
             dataIndex: 'end_time',
             key: 'end_time',
-            render: (value: string) => dayjs(value).format('hh:mm a'),
+            render: (value: string) => formatReservationTime(value),
         },
         {
             title: 'سبب الحجز',
@@ -127,65 +141,76 @@ export default function MyReservationsList({
             title: 'وقت الطلب',
             dataIndex: 'created_at',
             key: 'created_at',
-            render: (value: string) => dayjs(value).format('YYYY/MM/DD hh:mm a'),
+            render: (value: string) => formatReservationDateTime(value),
         },
         {
             title: 'الحالة',
             dataIndex: 'status',
             key: 'status',
-            render: (value: ReservationStatus) => (
-                <Tag color={statusColors[value]}>
-                    {statusLabels[value]}
-                </Tag>
-            ),
+            render: (value: ReservationStatus) => renderStatusTag(value),
         },
         {
             title: 'الإجراء',
             key: 'action',
-            render: (_, record) => {
-                const cancellable = canCancelReservation(record.status);
-
-                return (
-                    <Popconfirm
-                        title="هل تريد إلغاء هذا الطلب؟"
-                        okText="نعم"
-                        cancelText="لا"
-                        disabled={!cancellable}
-                        onConfirm={() => handleCancelReservation(record.public_id)}
-                    >
-                        <Button
-                            danger
-                            disabled={!cancellable}
-                            loading={cancellingReservationPublicId === record.public_id}
-                        >
-                            إلغاء الطلب
-                        </Button>
-                    </Popconfirm>
-                );
-            },
+            render: (_, record) => renderCancelButton(record),
         },
     ];
+
+    const visibleReservations = filterReservations(reservations, activeFilter);
+    const emptyList = (
+        <Empty description={activeFilter === 'all' ? 'لا توجد طلبات حجز حتى الآن' : 'لا توجد طلبات حجز مطابقة'} />
+    );
 
     return (
         <div className='pt-4'>
             {contextHolder}
 
-            <Space className='pb-4'>
+            <div className='flex flex-wrap items-center gap-3 pb-4'>
+                <Segmented
+                    options={reservationFilterOptions}
+                    value={activeFilter}
+                    onChange={handleFilterChange}
+                />
                 <Button type="primary" onClick={handleRefresh}>
                     تحديث القائمة
                 </Button>
-            </Space>
+            </div>
 
-            <Table
-                columns={columns}
-                dataSource={reservations}
-                locale={{
-                    emptyText: <Empty description="لا توجد طلبات حجز حتى الآن" />,
-                }}
-                pagination={{ pageSize: 10 }}
-                scroll={{ x: 'max-content' }}
-                rowKey="id"
-            />
+            <div className='hidden md:block'>
+                <Table
+                    columns={columns}
+                    dataSource={visibleReservations}
+                    locale={{ emptyText: emptyList }}
+                    pagination={{ pageSize: 10 }}
+                    scroll={{ x: 'max-content' }}
+                    rowKey="public_id"
+                />
+            </div>
+
+            <div className='md:hidden'>
+                <List
+                    dataSource={visibleReservations}
+                    locale={{ emptyText: emptyList }}
+                    pagination={{ pageSize: 10, hideOnSinglePage: true }}
+                    rowKey="public_id"
+                    split={false}
+                    renderItem={(reservation) => (
+                        <Card
+                            className='!mb-4'
+                            size="small"
+                            title={formatReservationDate(reservation.start_time)}
+                            extra={renderStatusTag(reservation.status)}
+                        >
+                            <div className='flex flex-col gap-2'>
+                                <div className='font-bold'>{formatReservationTimeRange(reservation)}</div>
+                                <div className='break-words'>سبب الحجز: {reservation.reason}</div>
+                                <div className='text-gray-600'>وقت الطلب: {formatReservationDateTime(reservation.created_at)}</div>
+                                {renderCancelButton(reservation)}
+                            </div>
+                        </Card>
+                    )}
+                />
+            </div>
         </div>
     );
 }

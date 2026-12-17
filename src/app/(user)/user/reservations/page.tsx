@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
+import LoadError from "@/components/ui/user_pages/load_error";
 import MyReservationsList from "@/components/ui/user_pages/reservations/my_reservations_list";
 import { getCurrentUserReservationsServerAction } from "@/lib/actions/user_reservation_server_actions";
 
@@ -27,7 +28,11 @@ export default async function UserReservationsPage() {
                 اعرض جميع طلبات الحجز الخاصة بك وتابع حالتها أو قم بإلغاء الطلبات المسموح بها.
             </p>
 
-            <MyReservationsList initialReservations={reservations ?? []} />
+            {reservations ? (
+                <MyReservationsList initialReservations={reservations} />
+            ) : (
+                <LoadError title="تعذر تحميل حجوزاتك" />
+            )}
         </main>
     );
 }

@@ -104,6 +104,7 @@ export async function cancelCurrentUserReservationServerAction(reservationPublic
         const result = await cancelCurrentUserReservation(reservationPublicId);
 
         if (result) {
+            revalidatePath('/user');
             revalidatePath('/user/reservations');
         }
 
