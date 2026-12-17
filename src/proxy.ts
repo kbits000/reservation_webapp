@@ -5,7 +5,9 @@ import type { NextAuthRequest } from "next-auth"
 const { auth } = NextAuth(authConfig)
 export const proxy = auth(async function proxy(req: NextAuthRequest) {
     if (!req.auth) {
-        return Response.redirect(new URL('/api/auth/signin', req.nextUrl));
+        const signInUrl = new URL('/api/auth/signin', req.nextUrl);
+        signInUrl.searchParams.set('callbackUrl', req.nextUrl.pathname + req.nextUrl.search);
+        return Response.redirect(signInUrl);
     }
 })
 

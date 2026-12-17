@@ -48,7 +48,7 @@ export default function PublicNavbar() {
             ))}
           </div>
           <div className="hidden md:flex md:flex-row md:justify-between md:gap-4">
-            <Link href="/api/auth/signin" >
+            <Link href="/api/auth/signin?callbackUrl=/post_login" >
                 <Button color="default" type="text">
                   <svg className="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                   تسجيل الدخول
@@ -78,7 +78,7 @@ export default function PublicNavbar() {
               {navItem.navName}
             </Link>
           ))}
-          <Link href="/api/auth/signin" className="flex">
+          <Link href="/api/auth/signin?callbackUrl=/post_login" className="flex">
             <Button color="default" type="text" className="">
               <svg className="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
               تسجيل الدخول

@@ -11,7 +11,7 @@ export default async function AdminAuthWrapper({ children }: { children:React.Re
 
     const userRole = await getUserRoleByEmail(session.user?.email);
     if (userRole !== "admin") {
-        return redirect("/login");
+        return redirect("/");
     }
 
     return (
