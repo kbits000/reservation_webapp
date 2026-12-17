@@ -1,102 +1,49 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { Button, Layout, Menu } from "antd";
+import '@ant-design/v5-patch-for-react-19';
 
-import {
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  UploadOutlined,
-  UserOutlined,
-  VideoCameraOutlined,
-} from "@ant-design/icons";
-const { Header, Content, Footer, Sider } = Layout;
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "antd";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
-const items = [
-  UserOutlined,
-  VideoCameraOutlined,
-  UploadOutlined,
-  UserOutlined,
-].map((icon, index) => ({
-  key: String(index + 1),
-  icon: React.createElement(icon),
-  label: `nav ${index + 1}`,
-}));
+import LoadError from "@/components/ui/user_pages/load_error";
+import UserHome from "@/components/ui/user_pages/user_home";
+import { getCurrentUserReservations } from "@/lib/_data_access/reservations";
+import { getUserFullNameAndSexAndPhoneNumber } from "@/lib/_data_access/users";
 
-export default function UserPageAntDesign() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+export const metadata: Metadata = {
+    title: "حسابي",
+    description: "الصفحة الرئيسية لحساب المستخدم",
+};
 
-  // // Track screen width and update isMobile state
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setIsMobile(true);
-        setCollapsed(true);
-      } else {
-        setIsMobile(false);
-        setCollapsed(false);
+export default async function UserPage() {
+    const session = await auth();
+    if (!session) {
+        redirect('/');
+    }
 
-      }
-    };
+    const [userData, reservations] = await Promise.all([
+        getUserFullNameAndSexAndPhoneNumber(),
+        getCurrentUserReservations(),
+    ]);
+    const displayName = userData?.full_name ?? session.user?.name;
 
-    // Initial check
-    handleResize();
+    return (
+        <main className='min-h-screen p-6 md:p-10'>
+            <div className='flex flex-wrap items-center justify-between gap-4'>
+                <h1 className='text-3xl font-bold md:text-5xl'>
+                    {displayName ? `مرحباً، ${displayName}` : 'مرحباً'}
+                </h1>
+                <Link href="/reservation">
+                    <Button type="primary" size="large">حجز جديد</Button>
+                </Link>
+            </div>
 
-    // Listen for resize events
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  return (
-    <Layout style={{ minHeight: "100vh" }}>
-      <Sider
-        collapsible
-        collapsed={collapsed}
-        // onCollapse={(value) => setCollapsed(value)}
-        breakpoint="md"
-        collapsedWidth="0"
-        trigger={null}
-      >
-        <div className="demo-logo-vertical" />
-        <Menu
-          theme="light"
-          mode="inline"
-          defaultSelectedKeys={["4"]}
-          items={items}
-        />
-      </Sider>
-      <Layout>
-        <Header style={{ padding: 0, background: "white" }}>
-          {isMobile && (
-            <Button
-            type="text"
-            icon={collapsed ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
-            onClick={() => setCollapsed(!collapsed)}
-            style={{
-              fontSize: "16px",
-              width: 64,
-              height: 64,
-            }}
-          />
-          )}
-
-        </Header>
-        <Content style={{ margin: "24px 16px 0" }}>
-          <div
-            style={{
-              padding: 24,
-              minHeight: 360,
-              background: "red",
-              borderRadius: "20",
-            }}
-          >
-            content
-          </div>
-        </Content>
-        <Footer style={{ textAlign: "center" }}>
-          Ant Design ©{new Date().getFullYear()} Created by Ant UED
-        </Footer>
-      </Layout>
-    </Layout>
-  );
+            {reservations ? (
+                <UserHome reservations={reservations} />
+            ) : (
+                <LoadError title="تعذر تحميل حجوزاتك" />
+            )}
+        </main>
+    );
 }

@@ -1,11 +1,13 @@
 import '@ant-design/v5-patch-for-react-19';
 
-import { ConfigProvider } from "antd";
+import { ConfigProvider, Divider } from "antd";
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
+import Header from "@/components/header/header";
 import FooterCustomized from "@/components/footer_customized";
+import ar_EG from 'antd/locale/ar_EG';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +34,9 @@ export default function UserLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <ConfigProvider direction="rtl">
+          <ConfigProvider direction="rtl" locale={ar_EG}>
+            <Header />
+            <Divider style={{marginBottom: '0'}}/>
             <AntdRegistry>
               {children}
             </AntdRegistry>
