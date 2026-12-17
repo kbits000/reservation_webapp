@@ -17,7 +17,7 @@ export default async function AdminUsersManagementPage() {
     }
 
     return (
-        <AdminLayout role={userRole}>
+        <AdminLayout>
             <UsersManagementTable />
         </AdminLayout>
     )

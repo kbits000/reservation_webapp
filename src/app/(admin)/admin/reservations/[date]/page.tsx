@@ -74,7 +74,7 @@ export default async function AdminReservationsDateDetailsPage({params,}: { para
 
     return (
         <>
-            <AdminLayout role={userRole}>
+            <AdminLayout>
 
                 {/*<Button type="primary">اضافة حجز جديد</Button>*/}
                 {/*/!*<RangePicker  allowEmpty={[false, false]} use12Hours needConfirm={true} minuteStep={5} hourStep={1} format={format} showNow={true} />*!/*/}

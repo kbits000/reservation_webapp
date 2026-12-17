@@ -1,70 +1,41 @@
 'use client'
 
-import { Flex, Typography, Divider } from 'antd';
-const { Title, Text } = Typography;
+import { Descriptions, Result, Typography } from 'antd';
+import type { DescriptionsProps } from 'antd';
+const { Title } = Typography;
 
-export function MyDetailsComponent() {
+export interface MyDetailsData {
+    fullName: string;
+    accountName: string;
+    email: string;
+    phoneNumber: string;
+    sex: string;
+    role?: string;
+}
+
+export function MyDetailsComponent({ details }: { details: MyDetailsData | null }) {
+    if (!details) {
+        return (
+            <div>
+                <Title level={2}>بياناتي</Title>
+                <Result status="error" title="تعذر تحميل البيانات" />
+            </div>
+        )
+    }
+
+    const items: DescriptionsProps['items'] = [
+        { key: 'fullName', label: 'الاسم كاملاً', children: details.fullName },
+        { key: 'accountName', label: 'الاسم في البريد الالكتروني', children: details.accountName },
+        { key: 'email', label: 'البريد الالكتروني', children: details.email },
+        { key: 'phoneNumber', label: 'رقم الهاتف', children: <span dir="ltr">{details.phoneNumber}</span> },
+        { key: 'sex', label: 'الجنس', children: details.sex },
+        ...(details.role ? [{ key: 'role', label: 'الصلاحية', children: details.role }] : []),
+    ];
+
     return (
         <div>
             <Title level={2}>بياناتي</Title>
-            {/*<Flex justify-content='flex-start' align="start">*/}
-                {/*<dl className="sm:divide-y sm:divide-gray-200" >*/}
-                {/*    <div className="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">*/}
-
-                {/*    </div>*/}
-            <Flex vertical={true}>
-                <Flex vertical={false} >
-                    <Text>aaaaaaaaaaa</Text>
-                    <Text>mohammmmm</Text>
-                </Flex>
-                <Text>gfgdfsgdg</Text>
-                <Divider />
-
-            </Flex>
-
-
-                    <Text>
-                        الاسم كاملاً
-                    </Text>
-                    <Text >
-                        محمد محمد
-                    </Text>
-
-                <Divider />
-                    {/*<div className="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">*/}
-                    {/*    <Text>*/}
-                    {/*        الاسم في البريد الالكتروني*/}
-                    {/*    </Text>*/}
-                    {/*    <Text>*/}
-                    {/*        محمد أحمد*/}
-                    {/*    </Text>*/}
-                    {/*</div>*/}
-                    {/*<div className="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">*/}
-                    {/*    <Text>*/}
-                    {/*        البريد الالكتروني*/}
-                    {/*    </Text>*/}
-                    {/*    <Text>*/}
-                    {/*        example@example.com*/}
-                    {/*    </Text>*/}
-                    {/*</div>*/}
-                    {/*<div className="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">*/}
-                    {/*    <Text>*/}
-                    {/*        رقم الهاتف*/}
-                    {/*    </Text>*/}
-                    {/*    <Text editable={true}>*/}
-                    {/*        (+966) 5555-55555*/}
-                    {/*    </Text>*/}
-                    {/*</div>*/}
-                    {/*<div className="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">*/}
-                    {/*    <Text>*/}
-                    {/*        الجنس*/}
-                    {/*    </Text>*/}
-                    {/*    <Text>*/}
-                    {/*        ذكر*/}
-                    {/*    </Text>*/}
-                    {/*</div>*/}
-                {/*</dl>*/}
-            {/*</Flex>*/}
+            <Descriptions bordered column={1} items={items} />
         </div>
     )
 }

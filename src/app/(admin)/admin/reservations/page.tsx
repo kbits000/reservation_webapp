@@ -31,7 +31,7 @@ export default async function AdminReservationsPage() {
     // TODO change role to
     return (
        // <AdminAuthWrapper>
-            <AdminLayout role={userRole}>
+            <AdminLayout>
                 <h2 className='mb-2' style={{ fontSize: "48px", fontWeight: "bold" }}>صفحة الحجوزات</h2>
                 <ReservationsPageMainButtons />
 

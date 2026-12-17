@@ -17,7 +17,7 @@ export default function AdminSidebar() {
         else if (pathname.includes("/admin/customers")) setSelectedKey("customers");
         else if (pathname.includes("/admin/users_management")) setSelectedKey("users_management");
         else setSelectedKey("home");
-    }, [pathname]); // ✅ Runs whenever the URL changes
+    }, [pathname]);
 
     const items: MenuProps['items'] = [
         { key: "home", icon: <HomeOutlined />, label: <Link href="/admin">الرئيسية</Link> },

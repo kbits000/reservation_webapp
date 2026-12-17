@@ -3,9 +3,19 @@ import '@ant-design/v5-patch-for-react-19';
 import type {Metadata} from "next";
 import {auth} from "@/auth";
 import {redirect} from "next/navigation";
-import {getUserRoleByEmail} from "@/lib/_data_access/users";
+import {getUserDataByEmail, getUserRoleByEmail} from "@/lib/_data_access/users";
 import AdminLayout from "@/app/(admin)/admin/admin_layout";
-import {MyDetailsComponent} from "@/components/ui/admin_pages/my_details/my_details_component";
+import {MyDetailsComponent, type MyDetailsData} from "@/components/ui/admin_pages/my_details/my_details_component";
+
+const sexInArabic: Record<string, string> = {
+    male: 'ذكر',
+    female: 'انثى',
+};
+
+const roleInArabic: Record<string, string> = {
+    user: 'مستخدم عادي',
+    admin: 'اداري',
+};
 
 
 export const metadata: Metadata = {
@@ -25,9 +35,21 @@ export default async function MyDetailsPage() {
         return redirect("/");
     }
 
+    const userData = await getUserDataByEmail();
+    const currentUser = userData?.[0];
+
+    const details: MyDetailsData | null = currentUser ? {
+        fullName: currentUser.name,
+        accountName: session.user?.name ?? '',
+        email: currentUser.email,
+        phoneNumber: currentUser.phoneNumber,
+        sex: sexInArabic[currentUser.sex] ?? currentUser.sex,
+        role: roleInArabic[currentUser.role] ?? currentUser.role,
+    } : null;
+
     return (
-        <AdminLayout role={userRole}>
-            <MyDetailsComponent />
+        <AdminLayout>
+            <MyDetailsComponent details={details} />
         </AdminLayout>
     )
 }
