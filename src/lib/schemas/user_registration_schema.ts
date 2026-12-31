@@ -28,3 +28,11 @@ export const UserRegistrationSchema = z.object({
 })
 
 export type UserRegistration = z.infer<typeof UserRegistrationSchema>;
+
+export const UserDetailsUpdateSchema = z.object({
+    fullName: z.string().trim().min(1).max(100),
+    phoneNumber: z.string().trim().regex(/^05\d{8}$/),
+    sex: z.enum(["male", "female"]),
+})
+
+export type UserDetailsUpdate = z.infer<typeof UserDetailsUpdateSchema>;

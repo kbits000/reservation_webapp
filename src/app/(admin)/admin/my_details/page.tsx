@@ -7,11 +7,6 @@ import {getUserDataByEmail, getUserRoleByEmail} from "@/lib/_data_access/users";
 import AdminLayout from "@/app/(admin)/admin/admin_layout";
 import {MyDetailsComponent, type MyDetailsData} from "@/components/ui/admin_pages/my_details/my_details_component";
 
-const sexInArabic: Record<string, string> = {
-    male: 'ذكر',
-    female: 'انثى',
-};
-
 const roleInArabic: Record<string, string> = {
     user: 'مستخدم عادي',
     admin: 'اداري',
@@ -43,7 +38,7 @@ export default async function MyDetailsPage() {
         accountName: session.user?.name ?? '',
         email: currentUser.email,
         phoneNumber: currentUser.phoneNumber,
-        sex: sexInArabic[currentUser.sex] ?? currentUser.sex,
+        sex: currentUser.sex,
         role: roleInArabic[currentUser.role] ?? currentUser.role,
     } : null;
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import UsersModel from "@/lib/database_models/users_model";
-import { NewUserFormData } from "@/lib/schemas/user_registration_schema";
+import { NewUserFormData, UserDetailsUpdate } from "@/lib/schemas/user_registration_schema";
 import { auth } from "@/auth";
 import { requireAdmin } from "@/lib/_data_access/require_admin";
 import dbConnect from "@/lib/dbConnect";
@@ -262,6 +262,33 @@ export async function getUserFullNameAndSexAndPhoneNumber() {
 
         // TODO WARNING potential data leakage. Mongodb might fetch other thing other than name, sex and phone_number
         return userDataDTO;
+    } catch {
+        return null;
+    }
+}
+
+export async function updateCurrentUserDetails(details: UserDetailsUpdate) {
+    const session = await auth();
+    if (!session) {
+        redirect('/api/auth/signin');
+    }
+
+    try {
+        await dbConnect();
+
+        const result = await UsersModel.updateOne(
+            {'email': session.user?.email},
+            {
+                $set: {
+                    name: details.fullName,
+                    phone_number: details.phoneNumber,
+                    sex: details.sex
+                }
+            },
+            {runValidators: true}
+        );
+
+        return result.matchedCount === 1;
     } catch {
         return null;
     }

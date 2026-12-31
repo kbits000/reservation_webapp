@@ -2,12 +2,14 @@
 import {
     registerNewUser,
     getUsers,
-    getUserFullNameAndSexAndPhoneNumber
+    getUserFullNameAndSexAndPhoneNumber,
+    updateCurrentUserDetails
 } from "@/lib/_data_access/users";
 import { z } from "zod";
-import { UserRegistrationSchema } from "@/lib/schemas/user_registration_schema";
+import { UserRegistrationSchema, UserDetailsUpdateSchema } from "@/lib/schemas/user_registration_schema";
 import { auth } from "@/auth";
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import {
   getAllAllowedReservationsDateTime,
   addAllowedReservationDateTime,
@@ -189,5 +191,34 @@ export async function getUserFullNameAndSexAndPhoneNumberServerAction() {
         return userData;
     } catch {
         return null;
+    }
+}
+
+export async function updateCurrentUserDetailsServerAction(details: unknown) {
+    const session = await auth();
+    if (!session) {
+        redirect('/api/auth/signin');
+    }
+
+    const validatedData = UserDetailsUpdateSchema.safeParse(details);
+    if (!validatedData.success) {
+        return {
+            success: false,
+            errors: z.flattenError(validatedData.error).fieldErrors,
+        }
+    }
+
+    try {
+        const userDetailsHaveBeenUpdated = await updateCurrentUserDetails(validatedData.data);
+        if (!userDetailsHaveBeenUpdated) {
+            return { success: false };
+        }
+
+        revalidatePath('/user/my_details');
+        revalidatePath('/admin/my_details');
+
+        return { success: true };
+    } catch {
+        return { success: false };
     }
 }
