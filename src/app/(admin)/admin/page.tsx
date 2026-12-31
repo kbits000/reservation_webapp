@@ -8,7 +8,7 @@ export default async function AdminPage() {
 
     return (
         <AdminLayout>
-            <h1>Admin layout</h1>
+            <h1>Hi Admin</h1>
         </AdminLayout>
     )
 }
