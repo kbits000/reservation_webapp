@@ -10,6 +10,12 @@ import mongoose, { ClientSession } from 'mongoose';
 import { requireAdmin } from "@/lib/_data_access/require_admin";
 // import { v4 as uuidv4 } from "uuid";
 import { validate as uuidValidate } from "uuid";
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc'
+import timezone from 'dayjs/plugin/timezone'
+dayjs.extend(utc);
+dayjs.extend(timezone);
+const tz = "Asia/Riyadh";
 
 // export type ReservationStatus = 'pending' | 'rejected' | 'cancelled' | 'confirmed';
 
@@ -30,13 +36,18 @@ export async function addReservation(formData: formattedFieldTypesOfUserReservat
         redirect('/api/auth/signin');
     }
 
-    const dateObj = new Date(formData.reservationDate);
     const startTimeObj = new Date(formData.reservationTimePeriod[0]);
     const endTimeObj = new Date(formData.reservationTimePeriod[1]);
 
-    if (isNaN(dateObj.getTime()) || isNaN(startTimeObj.getTime()) || isNaN(endTimeObj.getTime())) {
+    if (isNaN(startTimeObj.getTime()) || isNaN(endTimeObj.getTime())) {
         return null;
     }
+
+    if (!dayjs(startTimeObj).isAfter(dayjs())) {
+        return null;
+    }
+
+    const dateObj = dayjs(startTimeObj).tz(tz).startOf('day').toDate();
 
     if (!formData.reservation_reason) {
         return null;
@@ -65,7 +76,6 @@ export async function addReservation(formData: formattedFieldTypesOfUserReservat
             }
 
             const existingReservation = await ReservationsModel.findOne({
-                date: dateObj,
                 start_time: startTimeObj,
                 end_time: endTimeObj,
                 status: { $in: ['pending', 'confirmed'] }
@@ -141,37 +151,27 @@ export async function getPendingOrConfirmedReservationsForSpecificDate(dateInISO
 
         await dbConnect();
 
-        // Pending Reservations
-        const pendingReservations = await ReservationsModel.find({date: dateObj, status: 'pending'}).lean();
-        const pendingReservationsDTOList = [];
+        const dayStart = dayjs(dateObj).tz(tz).startOf('day');
+        const dayEnd = dayStart.add(1, 'day');
+
+        const pendingOrConfirmedReservations = await ReservationsModel.find({
+            start_time: { $gte: dayStart.toDate(), $lt: dayEnd.toDate() },
+            status: { $in: ['pending', 'confirmed'] }
+        }).lean();
+// gf
+        const pendingOrConfirmedReservationsDTOList = [];
         let id = 0;
-        for (const reservation of pendingReservations) {
+        for (const reservation of pendingOrConfirmedReservations) {
             const reservationDTO = {
                 key: id,
                 date: reservation['date'],
                 start_time: reservation['start_time'],
-                end_time: reservation['end_time']
+                end_time: reservation['end_time'],
+                status: reservation['status'] as 'pending' | 'confirmed'
             }
-            pendingReservationsDTOList.push(reservationDTO);
+            pendingOrConfirmedReservationsDTOList.push(reservationDTO);
             id++;
         }
-
-        // Confirmed Reservations
-        const confirmedReservations = await ReservationsModel.find({date: dateObj, status: 'confirmed'}).lean();
-        const confirmedReservationsDTOList = [];
-        id = 0;
-        for (const reservation of confirmedReservations) {
-            const reservationDTO = {
-                key: id,
-                date: reservation['date'],
-                start_time: reservation['start_time'],
-                end_time: reservation['end_time']
-            }
-            confirmedReservationsDTOList.push(reservationDTO);
-            id++;
-        }
-
-        const pendingOrConfirmedReservationsDTOList = pendingReservationsDTOList.concat(confirmedReservationsDTOList);
 
         return pendingOrConfirmedReservationsDTOList;
     } catch {

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from "react";
-import { List, Button} from "antd";
+import { List, Button, Tag } from "antd";
 const { Item } = List;
 import {getAllAvailableTimeSlotsForDateServerAction} from '@/lib/actions/user_reservation_server_actions';
 import dayjs from "dayjs";
@@ -13,10 +13,19 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.tz.setDefault("Asia/Riyadh");
 
+type TimeSlotStatus = 'available' | 'pending' | 'confirmed' | 'past';
+
 interface TimeSlot {
     start_time: string;
     end_time: string;
+    status: TimeSlotStatus;
 }
+
+const unavailableTimeSlotTags: Record<Exclude<TimeSlotStatus, 'available'>, { color: string; label: string }> = {
+    pending: { color: 'warning', label: 'محجوز - قيد المراجعة' },
+    confirmed: { color: 'default', label: 'محجوز' },
+    past: { color: 'default', label: 'انتهى الوقت' },
+};
 
 export function ReservationTimeSlotsForDateList({dateInISO8601Format, timeSlotClickFunctionAction}: { dateInISO8601Format: string; timeSlotClickFunctionAction: (sto: string, eto: string) => void;}) {
     const [timeSlotsForDate, setTimeSlotsForDate] = useState<TimeSlot[] | null>(null);
@@ -51,7 +60,7 @@ export function ReservationTimeSlotsForDateList({dateInISO8601Format, timeSlotCl
             <List
                 loading={loading}
                 itemLayout="vertical"
-                header={<div>الاوقات المتاحة:</div>}
+                header={<div>الاوقات:</div>}
                 bordered
                 dataSource={timeSlotsForDate || undefined}
                 renderItem={(item) => (
@@ -60,9 +69,15 @@ export function ReservationTimeSlotsForDateList({dateInISO8601Format, timeSlotCl
                             data-item-start-time={item.start_time}
                             data-item-end-time={item.end_time}
                             onClick={handleTimeSlotClick}
+                            disabled={item.status !== 'available'}
                         >
                             {(dayjs(item.start_time)).tz("Asia/Riyadh").format('h:mm a')} إلى {(dayjs(item.end_time)).tz("Asia/Riyadh").format('h:mm a')}
                         </Button>
+                        {item.status !== 'available' && (
+                            <Tag color={unavailableTimeSlotTags[item.status].color} className='ms-2'>
+                                {unavailableTimeSlotTags[item.status].label}
+                            </Tag>
+                        )}
                     </Item>
                 )}
             />
