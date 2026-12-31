@@ -6,6 +6,7 @@ import { MenuOutlined } from "@ant-design/icons";
 import { CloseOutlined } from "@ant-design/icons";
 import Logo from "@/components/logo/logo";
 import AccountMenu from "@/components/header/account_menu";
+import NotificationsBell from "@/components/header/notifications_bell";
 
 
 const navNameLinks = [
@@ -59,6 +60,7 @@ export default function NavbarSignedIn({ name, email, userRole }: { name: string
         </div>
 
 
+        <NotificationsBell />
         <AccountMenu name={name} email={email} userRole={userRole} />
 
         <div className="md:hidden">

@@ -11,6 +11,7 @@ import Logo from "@/components/logo/logo";
 const { Header, Content, Sider } = Layout;
 import AdminSidebar from "@/app/(admin)/admin/admin_sidebar";
 import AccountMenu from "@/components/header/account_menu";
+import NotificationsBell from "@/components/header/notifications_bell";
 import { useSession } from "next-auth/react";
 import FooterCustomized from "@/components/footer_customized";
 
@@ -114,7 +115,8 @@ export default function AdminLayout({ children }: { children?: React.ReactNode }
                         />
                     )}
                     {session?.user && (
-                        <div style={{ marginInlineStart: "auto" }}>
+                        <div style={{ marginInlineStart: "auto", display: "flex", alignItems: "center", gap: "16px" }}>
+                            <NotificationsBell />
                             <AccountMenu
                                 name={session.user.name ?? ''}
                                 email={session.user.email ?? ''}
