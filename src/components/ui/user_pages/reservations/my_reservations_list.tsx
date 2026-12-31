@@ -2,8 +2,9 @@
 
 import '@ant-design/v5-patch-for-react-19';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, Card, Empty, List, message, Popconfirm, Segmented, Table, Tag } from 'antd';
+import { Button, Card, Empty, List, message, Popconfirm, Segmented, Space, Table, Tag } from 'antd';
 import type { TableColumnsType } from 'antd';
 
 import { cancelCurrentUserReservationServerAction } from '@/lib/actions/user_reservation_server_actions';
@@ -113,6 +114,12 @@ export default function MyReservationsList({
         );
     };
 
+    const renderDetailsButton = (reservation: ReservationRow) => (
+        <Link href={`/user/reservations/${reservation.public_id}`}>
+            <Button>التفاصيل</Button>
+        </Link>
+    );
+
     const columns: TableColumnsType<ReservationRow> = [
         {
             title: 'التاريخ',
@@ -152,7 +159,12 @@ export default function MyReservationsList({
         {
             title: 'الإجراء',
             key: 'action',
-            render: (_, record) => renderCancelButton(record),
+            render: (_, record) => (
+                <Space>
+                    {renderDetailsButton(record)}
+                    {renderCancelButton(record)}
+                </Space>
+            ),
         },
     ];
 
@@ -205,7 +217,10 @@ export default function MyReservationsList({
                                 <div className='font-bold'>{formatReservationTimeRange(reservation)}</div>
                                 <div className='break-words'>سبب الحجز: {reservation.reason}</div>
                                 <div className='text-gray-600'>وقت الطلب: {formatReservationDateTime(reservation.created_at)}</div>
-                                {renderCancelButton(reservation)}
+                                <Space>
+                                    {renderDetailsButton(reservation)}
+                                    {renderCancelButton(reservation)}
+                                </Space>
                             </div>
                         </Card>
                     )}

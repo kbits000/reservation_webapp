@@ -7,6 +7,12 @@ const ReservationConfirmationInformation = new Schema ({
     confirmation_notes: {type: String}
 });
 
+const ReservationDecisionInformation = new Schema ({
+    decided_by: {type: Schema.Types.ObjectId, ref: "users"},
+    decided_at: {type: Date},
+    note: {type: String, trim: true, maxlength: 1000}
+});
+
 const ReservationsSchema = new Schema(
     {
         public_id: {
@@ -23,6 +29,7 @@ const ReservationsSchema = new Schema(
         status: {type: String, required: true, default: 'pending', enum:['pending', 'rejected', 'cancelled', 'confirmed']},
         additional_information: {type: String},
         confirmation: ReservationConfirmationInformation,
+        decision: ReservationDecisionInformation,
         notes: {type: String},
     },
     {timestamps: true}

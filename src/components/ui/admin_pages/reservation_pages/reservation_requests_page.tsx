@@ -1,5 +1,6 @@
 'use client'
 import {useEffect, useState} from 'react';
+import Link from 'next/link';
 import { Table, Button, Space, Empty, message, Tag, Popconfirm } from 'antd';
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
@@ -9,7 +10,6 @@ dayjs.locale('ar-sa');
 import {
     confirmReservationRequestServerAction,
     getAdminReservationRequestsServerAction,
-    rejectReservationRequestServerAction,
 } from "@/lib/actions/admin_server_actions";
 
 type ReservationStatus = 'pending' | 'rejected' | 'cancelled' | 'confirmed';
@@ -159,36 +159,6 @@ export default function ReservationRequestsPage() {
         }
     };
 
-    const handleRejectReservation = async (reservationPublicId: string) => {
-        setActionLoadingPublicId(reservationPublicId);
-        try {
-            const result = await rejectReservationRequestServerAction(reservationPublicId);
-            if (result) {
-                messageApi.open({
-                    type: 'success',
-                    content: 'تم رفض طلب الحجز بنجاح',
-                    duration: 6,
-                });
-                handleRefresh();
-                return;
-            }
-            messageApi.open({
-                type: 'error',
-                content: 'تعذر رفض الطلب. قد يكون تم تعديله بالفعل.',
-                duration: 6,
-            });
-        } catch {
-            messageApi.open({
-                type: 'error',
-                content: 'حدث خطأ أثناء محاولة رفض الطلب',
-                duration: 6,
-            });
-        } finally {
-            setActionLoadingPublicId(null);
-        }
-    };
-
-
     const columns: TableColumnsType<AdminReservationRequestRow> = [
         {
             title: 'التاريخ',
@@ -210,8 +180,8 @@ export default function ReservationRequestsPage() {
         },
         {
             title: 'اسم طالب الحجز',
-            dataIndex: 'reservor',
-            key: 'reservor',
+            dataIndex: 'customer_name',
+            key: 'customer_name',
         },
         {
             title: 'بريد طالب الحجز',
@@ -268,21 +238,16 @@ export default function ReservationRequestsPage() {
                                 تأكيد
                             </Button>
                         </Popconfirm>
-                        <Popconfirm
-                            title="هل تريد رفض هذا الطلب؟"
-                            okText="نعم"
-                            cancelText="لا"
-                            onConfirm={() => handleRejectReservation(record.public_id)}
-                            disabled={!isPending}
-                        >
-                            <Button
-                                danger
-                                disabled={!isPending}
-                                loading={isLoadingCurrentRow}
-                            >
-                                رفض
-                            </Button>
-                        </Popconfirm>
+                        {isPending && !isLoadingCurrentRow ? (
+                            <Link href={`/admin/reservations/requests/${record.public_id}`}>
+                                <Button danger>رفض</Button>
+                            </Link>
+                        ) : (
+                            <Button danger disabled={true}>رفض</Button>
+                        )}
+                        <Link href={`/admin/reservations/requests/${record.public_id}`}>
+                            <Button>التفاصيل</Button>
+                        </Link>
                     </Space>
                 );
             },

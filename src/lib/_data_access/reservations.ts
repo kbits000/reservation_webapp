@@ -91,6 +91,7 @@ export async function addReservation(formData: formattedFieldTypesOfUserReservat
                 start_time: startTimeObj,
                 end_time: endTimeObj,
                 reason: formData.reservation_reason,
+                additional_information: formData.additional_information?.trim() || undefined,
                 status: 'pending'
             });
 
@@ -354,8 +355,12 @@ export async function getAdminReservationRequests() {
     }
 }
 
-export async function confirmReservationRequestByAdmin(reservationPublicId: string) {
-    await requireAdmin();
+async function decideReservationRequestByAdmin(
+    reservationPublicId: string,
+    decidedStatus: 'confirmed' | 'rejected',
+    note: string | undefined
+) {
+    const adminSession = await requireAdmin();
 
     if (!reservationPublicId || !uuidValidate(reservationPublicId)) {
         return null;
@@ -363,6 +368,15 @@ export async function confirmReservationRequestByAdmin(reservationPublicId: stri
 
     try {
         await dbConnect();
+
+        const admin = await UsersModel.findOne(
+            { email: adminSession.user?.email },
+            '_id'
+        ).lean() as { _id: mongoose.Types.ObjectId } | null;
+
+        if (!admin) {
+            return null;
+        }
 
         const reservation = await ReservationsModel.findOne({
             public_id: reservationPublicId,
@@ -373,7 +387,12 @@ export async function confirmReservationRequestByAdmin(reservationPublicId: stri
             return false;
         }
 
-        reservation.status = 'confirmed';
+        reservation.status = decidedStatus;
+        reservation.decision = {
+            decided_by: admin._id,
+            decided_at: new Date(),
+            note: note || undefined,
+        };
         const savedDoc = await reservation.save();
         return savedDoc===reservation;
     } catch {
@@ -381,28 +400,108 @@ export async function confirmReservationRequestByAdmin(reservationPublicId: stri
     }
 }
 
-export async function rejectReservationRequestByAdmin(reservationPublicId: string) {
-    await requireAdmin();
+export async function confirmReservationRequestByAdmin(reservationPublicId: string, note?: string) {
+    return decideReservationRequestByAdmin(reservationPublicId, 'confirmed', note?.trim());
+}
 
-    if (!reservationPublicId || !uuidValidate(reservationPublicId)) {
+export async function rejectReservationRequestByAdmin(reservationPublicId: string, note: string) {
+    const trimmedNote = note?.trim();
+    if (!trimmedNote) {
+        return null;
+    }
+
+    return decideReservationRequestByAdmin(reservationPublicId, 'rejected', trimmedNote);
+}
+
+export interface ReservationDetailsDTO {
+    public_id: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+    reason: string;
+    additional_information: string;
+    status: AdminReservationRequestStatus;
+    created_at: string;
+    customer_name: string;
+    customer_email: string;
+    customer_phone_number: string;
+    customer_sex: string;
+    decision_note: string;
+    decided_by_name: string;
+    decided_at: string | null;
+}
+
+interface PopulatedReservationDetails {
+    public_id?: unknown;
+    _id: mongoose.Types.ObjectId;
+    customer?: { _id: mongoose.Types.ObjectId; name?: string; email?: string; phone_number?: string; sex?: string } | null;
+    date: Date;
+    start_time: Date;
+    end_time: Date;
+    reason?: string;
+    additional_information?: string;
+    status: AdminReservationRequestStatus;
+    createdAt?: Date;
+    decision?: {
+        decided_by?: { name?: string } | null;
+        decided_at?: Date;
+        note?: string;
+    } | null;
+}
+
+export async function getReservationDetails(reservationPublicId: string): Promise<ReservationDetailsDTO | null> {
+    const authSession = await auth();
+    if (!authSession) {
+        redirect('/api/auth/signin');
+    }
+
+    if (!authSession.user?.email || !reservationPublicId || !uuidValidate(reservationPublicId)) {
         return null;
     }
 
     try {
         await dbConnect();
 
-        const reservation = await ReservationsModel.findOne({
-            public_id: reservationPublicId,
-            status: 'pending',
-        });
+        const currentUser = await UsersModel.findOne(
+            { email: authSession.user.email },
+            '_id role'
+        ).lean() as { _id: mongoose.Types.ObjectId; role?: string } | null;
 
-        if (!reservation) {
-            return false;
+        if (!currentUser) {
+            return null;
         }
 
-        reservation.status = 'rejected';
-        const savedDoc = await reservation.save();
-        return savedDoc===reservation;
+        const reservation = await ReservationsModel.findOne({ public_id: reservationPublicId })
+            .populate('customer', 'name email phone_number sex')
+            .populate('decision.decided_by', 'name')
+            .lean<PopulatedReservationDetails>();
+
+        if (!reservation) {
+            return null;
+        }
+
+        const isOwner = reservation.customer?._id?.equals(currentUser._id) ?? false;
+        if (currentUser.role !== 'admin' && !isOwner) {
+            return null;
+        }
+
+        return {
+            public_id: String(reservation.public_id ?? reservation._id),
+            date: reservation.date.toISOString(),
+            start_time: reservation.start_time.toISOString(),
+            end_time: reservation.end_time.toISOString(),
+            reason: reservation.reason ?? '',
+            additional_information: reservation.additional_information ?? '',
+            status: reservation.status,
+            created_at: (reservation.createdAt ?? reservation.date).toISOString(),
+            customer_name: reservation.customer?.name ?? '-',
+            customer_email: reservation.customer?.email ?? '-',
+            customer_phone_number: reservation.customer?.phone_number ?? '-',
+            customer_sex: reservation.customer?.sex ?? '',
+            decision_note: reservation.decision?.note ?? '',
+            decided_by_name: reservation.decision?.decided_by?.name ?? '',
+            decided_at: reservation.decision?.decided_at ? reservation.decision.decided_at.toISOString() : null,
+        };
     } catch {
         return null;
     }

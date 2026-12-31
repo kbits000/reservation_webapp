@@ -25,6 +25,7 @@ export type FieldTypesOfUserReservationForm = {
     reservationDate: Dayjs;
     reservationTimePeriod: Dayjs[];
     reservation_reason?: string;
+    additional_information?: string;
 }
 
 export type formattedFieldTypesOfUserReservationForm = {
@@ -36,4 +37,5 @@ export type formattedFieldTypesOfUserReservationForm = {
     reservationDate: string;
     reservationTimePeriod: string[];
     reservation_reason?: string;
+    additional_information?: string;
 }

@@ -8,7 +8,8 @@ import { formattedFieldTypesOfUserReservationForm } from "@/lib/schemas/types";
 import {
     addReservation,
     cancelCurrentUserReservation,
-    getCurrentUserReservations
+    getCurrentUserReservations,
+    getReservationDetails
 } from "@/lib/_data_access/reservations";
 
 export async function getAvailableTimeSlotsForDate(dateInISO8601Format: string) {
@@ -85,6 +86,23 @@ export async function getCurrentUserReservationsServerAction() {
 
     try {
         return await getCurrentUserReservations();
+    } catch {
+        return null;
+    }
+}
+
+export async function getReservationDetailsServerAction(reservationPublicId: string) {
+    const session = await auth();
+    if (!session) {
+        redirect('/api/auth/signin');
+    }
+
+    if (!reservationPublicId) {
+        return null;
+    }
+
+    try {
+        return await getReservationDetails(reservationPublicId);
     } catch {
         return null;
     }
